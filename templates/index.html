@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ .Title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --primary: #667eea;
+            --success: #28a745;
+            --error: #dc3545;
+            --warning: #ffc107;
+            --border: #e9ecef;
+            --bg-light: #f8f9fa;
+        }
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            color: #333;
+        }
+        .header {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            height: 64px;
+            gap: 20px;
+            flex-shrink: 0;
+        }
+        .header-title {
+            font-size: 22px;
+            font-weight: 500;
+            color: var(--primary);
+            white-space: nowrap;
+            min-width: 200px;
+        }
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+            font-size: 13px;
+        }
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .status-item.success {
+            color: var(--success);
+        }
+        .status-item.error {
+            color: var(--error);
+        }
+        .status-item.pending {
+            color: var(--warning);
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            white-space: nowrap;
+        }
+        .user-badge {
+            padding: 6px 12px;
+            background: var(--bg-light);
+            border-radius: 4px;
+            font-size: 13px;
+            color: var(--success);
+            font-weight: 500;
+        }
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .main-container {
+            flex: 1;
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+            overflow: hidden;
+        }
+        .panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .users-panel {
+            flex: 0 0 320px;
+        }
+        .details-panel {
+            flex: 1;
+            min-width: 0;
+        }
+        .panel-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--primary);
+        }
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .details-panel .panel-content {
+            padding: 16px;
+        }
+        .users-list {
+            list-style: none;
+        }
+        .user-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .user-item:hover {
+            background: var(--bg-light);
+        }
+        .user-item.active {
+            background: #e7f3ff;
+            border-left: 3px solid var(--primary);
+            padding-left: 13px;
+        }
+        .user-name {
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+        .user-email {
+            font-size: 12px;
+            color: #666;
+        }
+        .details-content {
+            padding: 0;
+            overflow-y: auto;
+        }
+        .details-content > div {
+            padding: 24px;
+        }
+        .empty-state {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #999;
+            text-align: center;
+            font-size: 14px;
+            padding: 24px;
+        }
+        .user-details {
+            margin-bottom: 20px;
+        }
+        .user-details h3 {
+            color: var(--primary);
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+        .user-details p {
+            margin: 6px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        .details-json {
+            background: #263238;
+            color: #aed581;
+            padding: 12px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .tree-view {
+            margin-top: 20px;
+        }
+        .tree-category {
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .tree-category-header {
+            background: var(--bg-light);
+            padding: 12px 16px;
+            font-weight: 500;
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+        }
+        .tree-channel {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .tree-channel:last-child {
+            border-bottom: none;
+        }
+        .tree-channel-name {
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #333;
+        }
+        .tree-users {
+            padding-left: 20px;
+            font-size: 13px;
+            color: #666;
+        }
+        .tree-user {
+            padding: 4px 0;
+        }
+        .tree-user::before {
+            content: "• ";
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-title">{{ .Title }}</div>
+        <div class="header-status">
+            <div class="status-item success">✓ Server</div>
+            <div class="status-item pending" id="spicedb-status">⏳ SpiceDB</div>
+        </div>
+        <div class="header-actions">
+            {{ if .IsAuthenticated }}
+                <span class="user-badge">✓ {{ .UserEmail }}</span>
+                <button class="btn-secondary" onclick="logout()">Logout</button>
+            {{ else }}
+                <button class="btn-primary" onclick="login()">Login</button>
+            {{ end }}
+        </div>
+    </header>
+
+    <div class="main-container">
+        {{ if .IsAuthenticated }}
+        <div class="panel users-panel">
+            <div class="panel-header">Users</div>
+            <div class="panel-content">
+                <div id="users-list" class="users-list">
+                    <div class="empty-state">Loading users...</div>
+                </div>
+            </div>
+            <div class="panel-header" style="border-top: 1px solid var(--border);">Departments</div>
+            <div class="panel-content">
+                <div id="departments-list" class="users-list">
+                    <div class="empty-state">Loading departments...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel details-panel">
+            <div class="panel-header">Details</div>
+            <div class="panel-content" id="details-content">
+                <div class="empty-state">Select a user or department to view details</div>
+            </div>
+        </div>
+        {{ else }}
+        <div class="panel" style="flex: 1; display: flex; align-items: center; justify-content: center;">
+            <div style="text-align: center; padding: 40px;">
+                <h2 style="color: var(--primary); margin-bottom: 20px; font-size: 24px;">Welcome to Consent Permission System</h2>
+                <p style="color: #666; margin-bottom: 30px; font-size: 16px;">Please log in to view and manage user consents</p>
+                <button class="btn-primary" onclick="login()" style="padding: 12px 32px; font-size: 16px;">Login to Continue</button>
+            </div>
+        </div>
+        {{ end }}
+    </div>
+
+    <script>
+        let selectedUser = null;
+
+        async function checkSpiceDB() {
+            try {
+                const response = await fetch('/api/health');
+                if (response.ok) {
+                    const status = document.getElementById('spicedb-status');
+                    status.className = 'status-item success';
+                    status.innerHTML = '✓ SpiceDB';
+                }
+            } catch (error) {
+                const status = document.getElementById('spicedb-status');
+                status.className = 'status-item error';
+                status.innerHTML = '✗ SpiceDB';
+            }
+        }
+
+        function login() {
+            window.location.href = '/login';
+        }
+
+        function logout() {
+            window.location.href = '/logout';
+        }
+
+        async function loadUsers() {
+            const usersList = document.getElementById('users-list');
+            try {
+                const response = await fetch('/api/users');
+                const data = await response.json();
+                
+                if (data.users && data.users.length > 0) {
+                    usersList.innerHTML = '';
+                    data.users.forEach((user, index) => {
+                        const item = document.createElement('div');
+                        item.className = 'user-item';
+                        const displayName = escapeHtml(user.email || user.username || user.id || 'Unknown');
+                        item.innerHTML = `
+                            <div class="user-name">${displayName}</div>
+                        `;
+                        item.onclick = () => selectUser(index, user);
+                        usersList.appendChild(item);
+                    });
+                } else {
+                    usersList.innerHTML = '<div class="empty-state">No users found</div>';
+                }
+            } catch (error) {
+                console.error('Failed to load users:', error);
+                usersList.innerHTML = '<div class="empty-state">Failed to load users</div>';
+            }
+        }
+
+        async function selectUser(index, user) {
+            selectedUser = user;
+            
+            // Clear department selection
+            document.querySelectorAll('#departments-list .user-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Update active state for users
+            const userItems = document.querySelectorAll('#users-list .user-item');
+            userItems.forEach((item, i) => {
+                item.classList.toggle('active', i === index);
+            });
+            
+            // Display details
+            const detailsContent = document.getElementById('details-content');
+            if (user && Object.keys(user).length > 0) {
+                const userName = escapeHtml(user.email || user.username || user.id || 'Unknown');
+                const userId = user.id || '';
+                
+                // Show loading state
+                detailsContent.innerHTML = `
+                    <div class="user-details">
+                        <h3>${userName}</h3>
+                        <p style="color: #666;">Loading permissions...</p>
+                    </div>
+                    <div>
+                        <div class="details-json">${escapeHtml(JSON.stringify(user, null, 2))}</div>
+                    </div>
+                `;
+                
+                // Fetch permissions for this user
+                if (userId) {
+                    try {
+                        const response = await fetch(`/api/permissions/user/${encodeURIComponent(userId)}`);
+                        if (response.ok) {
+                            const permData = await response.json();
+                            
+                            // Update with permissions
+                            let permissionsHtml = '';
+                            if (permData.permissions && permData.permissions.length > 0) {
+                                permissionsHtml = `
+                                    <div style="margin-top: 20px;">
+                                        <h4 style="margin-bottom: 10px; color: var(--primary);">Permissions (${permData.total})</h4>
+                                        <div class="details-json">${escapeHtml(JSON.stringify(permData.permissions, null, 2))}</div>
+                                    </div>
+                                `;
+                            } else {
+                                permissionsHtml = `
+                                    <div style="margin-top: 20px;">
+                                        <h4 style="margin-bottom: 10px; color: var(--primary);">Permissions</h4>
+                                        <p style="color: #666;">No permissions found</p>
+                                    </div>
+                                `;
+                            }
+                            
+                            detailsContent.innerHTML = `
+                                <div class="user-details">
+                                    <h3>${userName}</h3>
+                                </div>
+                                <div>
+                                    <div class="details-json">${escapeHtml(JSON.stringify(user, null, 2))}</div>
+                                </div>
+                                ${permissionsHtml}
+                            `;
+                        } else {
+                            console.error('Failed to fetch permissions:', response.statusText);
+                            detailsContent.innerHTML = `
+                                <div class="user-details">
+                                    <h3>${userName}</h3>
+                                    <p style="color: var(--error);">Failed to load permissions</p>
+                                </div>
+                                <div>
+                                    <div class="details-json">${escapeHtml(JSON.stringify(user, null, 2))}</div>
+                                </div>
+                            `;
+                        }
+                    } catch (error) {
+                        console.error('Error fetching permissions:', error);
+                        detailsContent.innerHTML = `
+                            <div class="user-details">
+                                <h3>${userName}</h3>
+                                <p style="color: var(--error);">Error loading permissions</p>
+                            </div>
+                            <div>
+                                <div class="details-json">${escapeHtml(JSON.stringify(user, null, 2))}</div>
+                            </div>
+                        `;
+                    }
+                }
+            } else {
+                detailsContent.innerHTML = '<div class="empty-state">No user data available</div>';
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.toString().replace(/[&<>"']/g, m => map[m]);
+        }
+
+        async function loadDepartments() {
+            const departmentsList = document.getElementById('departments-list');
+            try {
+                const response = await fetch('/api/departments');
+                const data = await response.json();
+                
+                if (data.departments && data.departments.length > 0) {
+                    departmentsList.innerHTML = '';
+                    data.departments.forEach((dept, index) => {
+                        const item = document.createElement('div');
+                        item.className = 'user-item';
+                        const categoryCount = dept.categories ? dept.categories.length : 0;
+                        item.innerHTML = `
+                            <div class="user-name">${escapeHtml(dept.name)}</div>
+                            <div class="user-email">${categoryCount} categories</div>
+                        `;
+                        item.onclick = () => selectDepartment(index, dept);
+                        departmentsList.appendChild(item);
+                    });
+                } else {
+                    departmentsList.innerHTML = '<div class="empty-state">No departments found</div>';
+                }
+            } catch (error) {
+                console.error('Failed to load departments:', error);
+                departmentsList.innerHTML = '<div class="empty-state">Failed to load departments</div>';
+            }
+        }
+
+        async function selectDepartment(index, dept) {
+            // Clear user selection
+            selectedUser = null;
+            document.querySelectorAll('#users-list .user-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Update active state for departments
+            const deptItems = document.querySelectorAll('#departments-list .user-item');
+            deptItems.forEach((item, i) => {
+                item.classList.toggle('active', i === index);
+            });
+            
+            // Display department details
+            const detailsContent = document.getElementById('details-content');
+            if (dept && Object.keys(dept).length > 0) {
+                const deptName = escapeHtml(dept.name);
+                
+                // Show loading state
+                detailsContent.innerHTML = `
+                    <div class="user-details">
+                        <h3>${deptName}</h3>
+                        <p style="color: #666;">Loading permissions...</p>
+                    </div>
+                `;
+                
+                // Fetch permissions for this department
+                try {
+                    const response = await fetch(`/api/permissions/department/${encodeURIComponent(dept.id)}`);
+                    if (response.ok) {
+                        const permData = await response.json();
+                        
+                        // Build permissions HTML
+                        let permissionsHtml = '';
+                        if (permData.permissions && permData.permissions.length > 0) {
+                            permissionsHtml = `
+                                <div style="margin-top: 20px;">
+                                    <h4 style="margin-bottom: 10px; color: var(--primary);">Permissions (${permData.permissions.length})</h4>
+                                    <div class="details-json">${escapeHtml(JSON.stringify(permData.permissions, null, 2))}</div>
+                                </div>
+                            `;
+                        } else {
+                            permissionsHtml = `
+                                <div style="margin-top: 20px;">
+                                    <h4 style="margin-bottom: 10px; color: var(--primary);">Permissions</h4>
+                                    <p style="color: #666;">No permissions found for this department</p>
+                                </div>
+                            `;
+                        }
+                        
+                        detailsContent.innerHTML = `
+                            <div class="user-details">
+                                <h3>${deptName}</h3>
+                            </div>
+                            <div>
+                                <div class="details-json">${escapeHtml(JSON.stringify(dept, null, 2))}</div>
+                            </div>
+                            ${permissionsHtml}
+                        `;
+                    } else {
+                        detailsContent.innerHTML = `
+                            <div class="user-details">
+                                <h3>${deptName}</h3>
+                                <p style="color: var(--error);">Failed to load permissions</p>
+                            </div>
+                        `;
+                    }
+                } catch (error) {
+                    console.error('Error fetching department permissions:', error);
+                    detailsContent.innerHTML = `
+                        <div class="user-details">
+                            <h3>${deptName}</h3>
+                            <p style="color: var(--error);">Error loading permissions</p>
+                        </div>
+                    `;
+                }
+            } else {
+                detailsContent.innerHTML = '<div class="empty-state">No department data available</div>';
+            }
+        }
+
+        checkSpiceDB();
+        {{ if .IsAuthenticated }}
+        loadUsers();
+        loadDepartments();
+        {{ end }}
+    </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+// User - represents a real human being who can grant marketing consent
+definition saga_internal_marketing_consent/user {}
+
+// Department - represents a company department (e.g., "cruises", "insurance")
+definition saga_internal_marketing_consent/department {    
+}
+
+// Category - specific type of marketing within a department (e.g., "river cruises", "pet insurance", "extreme sports")
+definition saga_internal_marketing_consent/category {
+    relation owner: saga_internal_marketing_consent/department
+    
+    permission manage = owner
+}
+
+// Channel - delivery method for marketing messages (e.g., "email", "sms", "push")
+definition saga_internal_marketing_consent/channel {}
+
+// consent - channel + category tuple
+definition saga_internal_marketing_consent/consent {
+    // (channel + category tuple) 1 - 1 consent
+    relation channel: saga_internal_marketing_consent/channel 
+    relation category: saga_internal_marketing_consent/category  
+
+    // user * - * consent
+    relation granter: saga_internal_marketing_consent/user 
+
+    permission view = granter + category->manage
+    permission can_send = category->manage
+}

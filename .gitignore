@@ -1,0 +1,40 @@
+# Environment
+.env
+
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.so.*
+*.dylib
+app
+tmp/
+
+# Test binary
+*.test
+
+# Output files
+*.out
+
+# Dependency directories
+vendor/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*.swn
+.DS_Store
+
+# Air live reload
+.air/
+air.log
+
+# Go modules
+go.sum
+
+.env
+server.crt
+server.key
