@@ -56,36 +56,74 @@ func (h *Server) HandleGetUserPermissions(w http.ResponseWriter, r *http.Request
 	}
 }
 
+// CurrentUserPermissionsResponse represents the permissions map for the current user
+type CurrentUserPermissionsResponse struct {
+	Consents map[string]bool `json:"consents"` // consent_id -> granted (true/false)
+}
+
 // HandleGetCurrentUserPermissions returns permissions for the currently authenticated user
+// in the same format as the update endpoint expects
 func (h *Server) HandleGetCurrentUserPermissions(w http.ResponseWriter, r *http.Request) {
-	// Get the current user's identifier from claims
+	// Get user email from session
 	claims, err := h.Session.GetUserClaims(r)
 	if err != nil {
-		log.Printf("Failed to get user claims: %v", err)
-		http.Error(w, "Failed to get user information", http.StatusInternalServerError)
+		log.Printf("Error getting session: %v", err)
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
-	// Extract subject (user identifier) from claims
-	userID, ok := claims["sub"].(string)
-	if !ok || userID == "" {
-		http.Error(w, "Unable to determine user identity", http.StatusInternalServerError)
+	userEmail, ok := claims["email"].(string)
+	if !ok || userEmail == "" {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
+
+	// Sanitize user email for SpiceDB
+	sanitizedUserID := strings.ReplaceAll(strings.ReplaceAll(userEmail, "@", "_at_"), ".", "_")
 
 	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 	defer cancel()
 
-	perms, err := h.getUserPermissions(ctx, userID)
+	// Get all consents where this user is a granter
+	filter := &v1.RelationshipFilter{
+		ResourceType:     "saga_internal_marketing_consent/consent",
+		OptionalRelation: "granter",
+		OptionalSubjectFilter: &v1.SubjectFilter{
+			SubjectType:       "saga_internal_marketing_consent/user",
+			OptionalSubjectId: sanitizedUserID,
+		},
+	}
+
+	stream, err := h.SpiceDBClient.ReadRelationships(ctx, &v1.ReadRelationshipsRequest{
+		RelationshipFilter: filter,
+	})
 	if err != nil {
-		log.Printf("Failed to get permissions for current user %s: %v", userID, err)
+		log.Printf("Error reading relationships: %v", err)
 		http.Error(w, "Failed to fetch permissions", http.StatusInternalServerError)
 		return
 	}
 
-	response := PermissionsResponse{
-		Permissions: perms,
-		Total:       len(perms),
+	// Build consent map
+	consents := make(map[string]bool)
+	for {
+		resp, err := stream.Recv()
+		if err != nil {
+			if err.Error() == "EOF" {
+				break
+			}
+			log.Printf("Error receiving relationship: %v", err)
+			http.Error(w, "Failed to fetch permissions", http.StatusInternalServerError)
+			return
+		}
+
+		if resp.Relationship != nil && resp.Relationship.Resource != nil {
+			consentID := resp.Relationship.Resource.ObjectId
+			consents[consentID] = true
+		}
+	}
+
+	response := CurrentUserPermissionsResponse{
+		Consents: consents,
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -131,13 +169,14 @@ func (h *Server) getUserPermissions(ctx context.Context, userID string) ([]*Perm
 			}
 			return nil, err
 		}
+		
 
 		if resp.ResourceObjectId != "" {
 			permissions = append(permissions, &Permission{
 				Subject:    userID,
 				Resource:   resp.ResourceObjectId,
 				Permission: "view",
-				Relation:   "viewer",
+				Relation:   "granter",
 			})
 		}
 	}

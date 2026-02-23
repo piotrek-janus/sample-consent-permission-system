@@ -3,7 +3,7 @@ relationships:
   - "saga_internal_marketing_consent/category:river_cruises#owner@saga_internal_marketing_consent/department:cruises"
   - "saga_internal_marketing_consent/category:pet_insurance#owner@saga_internal_marketing_consent/department:insurance"
   - "saga_internal_marketing_consent/category:extreme_sports#owner@saga_internal_marketing_consent/department:insurance"
-
+  
   # Define consent objects with channel and category
   # Consent: email + river_cruises
   - "saga_internal_marketing_consent/consent:email_river_cruises#channel@saga_internal_marketing_consent/channel:email"
@@ -20,6 +20,26 @@ relationships:
   # Consent: sms + extreme_sports
   - "saga_internal_marketing_consent/consent:sms_extreme_sports#channel@saga_internal_marketing_consent/channel:sms"
   - "saga_internal_marketing_consent/consent:sms_extreme_sports#category@saga_internal_marketing_consent/category:extreme_sports"
+
+  # Consent: push + river_cruises
+  - "saga_internal_marketing_consent/consent:push_river_cruises#channel@saga_internal_marketing_consent/channel:push"
+  - "saga_internal_marketing_consent/consent:push_river_cruises#category@saga_internal_marketing_consent/category:river_cruises"
+
+  # Consent: push + pet_insurance
+  - "saga_internal_marketing_consent/consent:push_pet_insurance#channel@saga_internal_marketing_consent/channel:push"
+  - "saga_internal_marketing_consent/consent:push_pet_insurance#category@saga_internal_marketing_consent/category:pet_insurance"
+
+  # Consent: push + extreme_sports
+  - "saga_internal_marketing_consent/consent:push_extreme_sports#channel@saga_internal_marketing_consent/channel:push"
+  - "saga_internal_marketing_consent/consent:push_extreme_sports#category@saga_internal_marketing_consent/category:extreme_sports"
+
+  # Consent: sms + river_cruises
+  - "saga_internal_marketing_consent/consent:sms_river_cruises#channel@saga_internal_marketing_consent/channel:sms"
+  - "saga_internal_marketing_consent/consent:sms_river_cruises#category@saga_internal_marketing_consent/category:river_cruises"
+
+  # Consent: email + pet_insurance
+  - "saga_internal_marketing_consent/consent:email_pet_insurance#channel@saga_internal_marketing_consent/channel:email"
+  - "saga_internal_marketing_consent/consent:email_pet_insurance#category@saga_internal_marketing_consent/category:pet_insurance"
 
   # Users grant consents
   # p.janus600@gmail.com grants consent

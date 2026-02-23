@@ -59,6 +59,8 @@ func main() {
 	http.HandleFunc("/api/permissions/category/", api.RequireAuth(api.HandleGetCategoryPermissions))
 	http.HandleFunc("/api/permissions/user/", api.RequireAuth(api.HandleGetUserPermissions))
 	http.HandleFunc("/api/permissions/me", api.RequireAuth(api.HandleGetCurrentUserPermissions))
+	http.HandleFunc("/api/permissions/me/update", api.RequireAuth(api.HandleUpdatePermissions))
+	http.HandleFunc("/api/schema", api.RequireAuth(api.HandleGetSchema))
 
 	address := cfg.ServerHost + ":" + cfg.ServerPort
 	log.Printf("Starting server on %s...", address)

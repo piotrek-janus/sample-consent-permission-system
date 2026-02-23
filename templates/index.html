@@ -3,6 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- icons -->
+	<link rel="apple-touch-icon" sizes="180x180" href="https://www.secureauth.com/wp-content/themes/secure-auth/img/favicon/apple-touch-icon.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="https://www.secureauth.com/wp-content/themes/secure-auth/img/favicon/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="https://www.secureauth.com/wp-content/themes/secure-auth/img/favicon/favicon-16x16.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="https://www.secureauth.com/wp-content/themes/secure-auth/img/favicon/android-chrome-192x192.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="https://www.secureauth.com/wp-content/themes/secure-auth/img/favicon/android-chrome-512x512.png">
+	<link rel="manifest" href="https://www.secureauth.com/wp-content/themes/secure-auth/img/favicon/site.webmanifest">
+	<link rel="mask-icon" href="https://www.secureauth.com/wp-content/themes/secure-auth/img/favicon/safari-pinned-tab.svg" color="#2898ff">
+	<meta name="msapplication-TileImage" content="https://www.secureauth.com/wp-content/themes/secure-auth/img/favicon/mstile-144x144.png" />
+	<meta name="msapplication-square70x70logo" content="https://www.secureauth.com/wp-content/themes/secure-auth/img/favicon/mstile-70x70.png" />
+	<meta name="msapplication-square150x150logo" content="https://www.secureauth.com/wp-content/themes/secure-auth/img/favicon/mstile-150x150.png" />
+	<meta name="msapplication-wide310x150logo" content="https://www.secureauth.com/wp-content/themes/secure-auth/img/favicon/mstile-310x150.png" />
+	<meta name="msapplication-square310x310logo" content="https://www.secureauth.com/wp-content/themes/secure-auth/img/favicon/mstile-310x310.png" />
+
     <title>{{ .Title }}</title>
     <style>
         * {
@@ -131,6 +145,9 @@
             flex: 1;
             min-width: 0;
         }
+        .no-padding {
+            padding: 0 !important;
+        }
         .panel-header {
             padding: 16px;
             border-bottom: 1px solid var(--border);
@@ -163,6 +180,13 @@
             background: #e7f3ff;
             border-left: 3px solid var(--primary);
             padding-left: 13px;
+        }
+        .schema-item {
+            padding: 12px 16px;
+            transition: background 0.15s;
+        }
+        .schema-item:hover {
+            background: var(--bg-light);
         }
         .user-name {
             font-weight: 500;
@@ -254,6 +278,111 @@
             content: "• ";
             color: var(--primary);
         }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: var(--primary);
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-close:hover {
+            color: #333;
+        }
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        .consent-list {
+            list-style: none;
+        }
+        .consent-item {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: background 0.15s;
+        }
+        .consent-item:hover {
+            background: var(--bg-light);
+        }
+        .consent-checkbox {
+            margin-top: 2px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .consent-details {
+            flex: 1;
+        }
+        .consent-id {
+            font-weight: 500;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .consent-meta {
+            font-size: 12px;
+            color: #666;
+        }
+        .loading-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
     </style>
 </head>
 <body>
@@ -265,7 +394,7 @@
         </div>
         <div class="header-actions">
             {{ if .IsAuthenticated }}
-                <span class="user-badge">✓ {{ .UserEmail }}</span>
+                <span class="user-badge" onclick="openPermissionsModal()" style="cursor: pointer;">✓ {{ .UserEmail }}</span>
                 <button class="btn-secondary" onclick="logout()">Logout</button>
             {{ else }}
                 <button class="btn-primary" onclick="login()">Login</button>
@@ -276,7 +405,13 @@
     <div class="main-container">
         {{ if .IsAuthenticated }}
         <div class="panel users-panel">
-            <div class="panel-header">Users</div>
+            <div class="panel-header no-padding">
+                <div class="schema-item" onclick="showSchema()" style="cursor: pointer; padding: 12px 16px; border-bottom: 1px solid var(--border);">
+                    <div class="user-name">📄 SpiceDB Schema</div>
+                    <div class="user-email">View authorization schema</div>
+                </div>
+            </div>
+            <div class="panel-header" style="border-top: 1px solid var(--border);">Users</div>
             <div class="panel-content">
                 <div id="users-list" class="users-list">
                     <div class="empty-state">Loading users...</div>
@@ -307,6 +442,23 @@
         {{ end }}
     </div>
 
+    <!-- Permissions Modal -->
+    <div id="permissions-modal" class="modal-overlay" onclick="closePermissionsModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>My Consents</h2>
+                <button class="modal-close" onclick="closePermissionsModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <div class="loading-state">Loading consents...</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closePermissionsModal()">Cancel</button>
+                <button class="btn-primary" onclick="savePermissions()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         let selectedUser = null;
 
@@ -331,6 +483,55 @@
 
         function logout() {
             window.location.href = '/logout';
+        }
+
+        async function showSchema() {
+            // Clear user and department selection
+            document.querySelectorAll('.user-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            selectedUser = null;
+
+            const detailsContent = document.getElementById('details-content');
+            
+            // Show loading state
+            detailsContent.innerHTML = `
+                <div class="user-details">
+                    <h3>📄 SpiceDB Authorization Schema</h3>
+                    <p style="color: #666; margin-top: 8px;">Loading schema...</p>
+                </div>
+            `;
+
+            try {
+                const response = await fetch('/api/schema');
+                if (response.ok) {
+                    const data = await response.json();
+                    detailsContent.innerHTML = `
+                        <div class="user-details">
+                            <h3>📄 SpiceDB Authorization Schema</h3>
+                            <p style="color: #666; margin-top: 8px;">This defines the authorization model for the consent permission system</p>
+                        </div>
+                        <div>
+                            <div class="details-json">${escapeHtml(data.schema)}</div>
+                        </div>
+                    `;
+                } else {
+                    detailsContent.innerHTML = `
+                        <div class="user-details">
+                            <h3>📄 SpiceDB Authorization Schema</h3>
+                            <p style="color: var(--error); margin-top: 8px;">Failed to load schema</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading schema:', error);
+                detailsContent.innerHTML = `
+                    <div class="user-details">
+                        <h3>📄 SpiceDB Authorization Schema</h3>
+                        <p style="color: var(--error); margin-top: 8px;">Error loading schema</p>
+                    </div>
+                `;
+            }
         }
 
         async function loadUsers() {
@@ -573,6 +774,135 @@
                 }
             } else {
                 detailsContent.innerHTML = '<div class="empty-state">No department data available</div>';
+            }
+        }
+
+        let currentPermissions = {};
+        let allConsents = [];
+
+        async function openPermissionsModal() {
+            const modal = document.getElementById('permissions-modal');
+            const modalBody = document.getElementById('modal-body');
+            
+            modal.classList.add('active');
+            modalBody.innerHTML = '<div class="loading-state">Loading consents...</div>';
+
+            try {
+                // Fetch current user permissions
+                const permResponse = await fetch('/api/permissions/me');
+                if (!permResponse.ok) {
+                    throw new Error('Failed to fetch permissions');
+                }
+                const permData = await permResponse.json();
+                currentPermissions = permData.consents || {};
+
+                // Fetch all available departments to build consent list
+                const deptResponse = await fetch('/api/departments');
+                if (!deptResponse.ok) {
+                    throw new Error('Failed to fetch departments');
+                }
+                const deptData = await deptResponse.json();
+
+                // Build list of all possible consents from departments and categories
+                allConsents = [];
+                if (deptData.departments) {
+                    deptData.departments.forEach(dept => {
+                        if (dept.categories) {
+                            dept.categories.forEach(cat => {
+                                // Create consent IDs for each channel (assuming email, sms, push)
+                                ['email', 'sms', 'push'].forEach(channel => {
+                                    const consentId = `${channel}_${cat.id}`;
+                                    allConsents.push({
+                                        id: consentId,
+                                        channel: channel,
+                                        category: cat.name,
+                                        department: dept.name,
+                                        granted: currentPermissions[consentId] === true
+                                    });
+                                });
+                            });
+                        }
+                    });
+                }
+
+                // Render consent list
+                if (allConsents.length > 0) {
+                    let html = '<div class="consent-list">';
+                    allConsents.forEach((consent, index) => {
+                        const checked = consent.granted ? 'checked' : '';
+                        html += `
+                            <div class="consent-item">
+                                <input type="checkbox" 
+                                       class="consent-checkbox" 
+                                       id="consent-${index}" 
+                                       data-consent-id="${escapeHtml(consent.id)}"
+                                       ${checked}>
+                                <label for="consent-${index}" class="consent-details" style="cursor: pointer;">
+                                    <div class="consent-id">${escapeHtml(consent.id)}</div>
+                                    <div class="consent-meta">
+                                        ${escapeHtml(consent.channel)} - ${escapeHtml(consent.category)} (${escapeHtml(consent.department)})
+                                    </div>
+                                </label>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    modalBody.innerHTML = html;
+                } else {
+                    modalBody.innerHTML = '<div class="loading-state">No consents available</div>';
+                }
+            } catch (error) {
+                console.error('Error loading permissions modal:', error);
+                modalBody.innerHTML = '<div class="loading-state" style="color: var(--error);">Failed to load consents</div>';
+            }
+        }
+
+        function closePermissionsModal(event) {
+            if (!event || event.target.id === 'permissions-modal') {
+                const modal = document.getElementById('permissions-modal');
+                modal.classList.remove('active');
+            }
+        }
+
+        async function savePermissions() {
+            const checkboxes = document.querySelectorAll('.consent-checkbox');
+            const updates = {};
+
+            checkboxes.forEach(checkbox => {
+                const consentId = checkbox.dataset.consentId;
+                const wasGranted = currentPermissions[consentId] === true;
+                const isGranted = checkbox.checked;
+
+                // Only include if changed
+                if (wasGranted !== isGranted) {
+                    updates[consentId] = isGranted;
+                }
+            });
+
+            if (Object.keys(updates).length === 0) {
+                closePermissionsModal();
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/permissions/me/update', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ consents: updates })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Permissions updated:', result);
+                    closePermissionsModal();
+                } else {
+                    const error = await response.text();
+                    throw new Error(error);
+                }
+            } catch (error) {
+                console.error('Error saving permissions:', error);
             }
         }
 

@@ -24,7 +24,6 @@ func (h *Server) HandleIndex(w http.ResponseWriter, r *http.Request) {
 	userEmail := ""
 	isAuthenticated := h.Session.IsAuthenticated(r)
 
-	// If authenticated, use user email as title
 	if isAuthenticated {
 		claims, err := h.Session.GetUserClaims(r)
 		if err != nil {
