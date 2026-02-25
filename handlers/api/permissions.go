@@ -96,6 +96,9 @@ func (h *Server) HandleGetCurrentUserPermissions(w http.ResponseWriter, r *http.
 
 	stream, err := h.SpiceDBClient.ReadRelationships(ctx, &v1.ReadRelationshipsRequest{
 		RelationshipFilter: filter,
+		Consistency: &v1.Consistency{
+			Requirement: &v1.Consistency_FullyConsistent{FullyConsistent: true},
+		},
 	})
 	if err != nil {
 		log.Printf("Error reading relationships: %v", err)

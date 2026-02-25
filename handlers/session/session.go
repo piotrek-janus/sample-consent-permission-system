@@ -15,6 +15,7 @@ const (
 	sessionKeyState      = "oauth_state"
 	sessionKeyPKCE       = "pkce_verifier"
 	sessionKeyUserClaims = "user_claims"
+	sessionKeyIDToken    = "id_token"
 )
 
 // Manager handles session operations
@@ -112,6 +113,11 @@ func (m *Manager) SaveTokenWithClaims(w http.ResponseWriter, r *http.Request, to
 	session.Values[sessionKeyToken] = string(tokenJSON)
 	delete(session.Values, sessionKeyState) // Clear state after successful auth
 
+	// Store ID token for front-channel logout (id_token_hint)
+	if idToken, ok := token.Extra("id_token").(string); ok && idToken != "" {
+		session.Values[sessionKeyIDToken] = idToken
+	}
+
 	// Store user claims if provided
 	if claims != nil {
 		claimsJSON, err := json.Marshal(claims)
@@ -165,6 +171,20 @@ func (m *Manager) GetUserClaims(r *http.Request) (map[string]interface{}, error)
 	}
 
 	return claims, nil
+}
+
+// GetIDToken retrieves the ID token from the session (for front-channel logout)
+func (m *Manager) GetIDToken(r *http.Request) (string, error) {
+	session, err := m.Store.Get(r, SessionName)
+	if err != nil {
+		return "", fmt.Errorf("session error: %w", err)
+	}
+
+	idToken, ok := session.Values[sessionKeyIDToken].(string)
+	if !ok || idToken == "" {
+		return "", fmt.Errorf("no ID token in session")
+	}
+	return idToken, nil
 }
 
 // IsAuthenticated checks if the user has a valid session

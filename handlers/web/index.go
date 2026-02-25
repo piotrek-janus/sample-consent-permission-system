@@ -14,13 +14,14 @@ type IndexData struct {
 }
 
 type ErrorData struct {
+	Title   string
 	Message string
-	Code    int
+	Code    string
 	Details string
 }
 
 func (h *Server) HandleIndex(w http.ResponseWriter, r *http.Request) {
-	title := "Merketing Consent"
+	title := "MySaga"
 	userEmail := ""
 	isAuthenticated := h.Session.IsAuthenticated(r)
 
@@ -29,8 +30,9 @@ func (h *Server) HandleIndex(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			log.Printf("Failed to get user claims: %v", err)
 			h.ErrorTemplate.Execute(w, ErrorData{
+				Title:   "Session Error",
 				Message: fmt.Sprintf("Error retrieving user claims: %v", err),
-				Code:    http.StatusInternalServerError,
+				Code:    "500",
 				Details: err.Error(),
 			})
 			return
@@ -51,8 +53,9 @@ func (h *Server) HandleIndex(w http.ResponseWriter, r *http.Request) {
 		log.Printf("Template execution error: %v", err)
 
 		h.ErrorTemplate.Execute(w, ErrorData{
-			Message: fmt.Sprintf("Error retrieving user claims: %v", err),
-			Code:    http.StatusInternalServerError,
+			Title:   "Template Error",
+			Message: fmt.Sprintf("Error rendering page: %v", err),
+			Code:    "500",
 			Details: err.Error(),
 		})
 	}

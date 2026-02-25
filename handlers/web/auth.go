@@ -5,13 +5,16 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"net/url"
 	"strings"
 
+	"github.com/piotrek-janus/sample-consent-permission-system/config"
 	"github.com/piotrek-janus/sample-consent-permission-system/oauth"
 	"golang.org/x/oauth2"
 )
 
-// HandleLogin initiates the OAuth2 authorization code flow with PKCE
+// HandleLogin initiates the OAuth2 authorization code flow with PKCE.
+// Supports step-up authentication via ?acr_values= query parameter (RFC 9470).
 func (h *Server) HandleLogin(w http.ResponseWriter, r *http.Request) {
 	state, err := oauth.GenerateStateToken()
 	if err != nil {
@@ -35,11 +38,21 @@ func (h *Server) HandleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Generate authorization URL with PKCE challenge using library function
-	authURL := h.UserAuthClient.Config.AuthCodeURL(
-		state,
+	// Build authorization URL options
+	opts := []oauth2.AuthCodeOption{
 		oauth2.S256ChallengeOption(verifier),
-	)
+	}
+
+	var acrValues string
+	// Support step-up authentication: pass acr_values to the authorization server
+	if acrValues = r.URL.Query().Get("acr_values"); acrValues == "" {
+		acrValues = config.ACRLow
+	}
+
+	opts = append(opts, oauth2.SetAuthURLParam("acr_values", acrValues))
+	log.Printf("Step-up authentication requested with acr_values=%s", acrValues)
+
+	authURL := h.UserAuthClient.Config.AuthCodeURL(state, opts...)
 
 	http.Redirect(w, r, authURL, http.StatusTemporaryRedirect)
 }
@@ -59,10 +72,33 @@ func (h *Server) HandleCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Check if the authorization server returned an error
+	if errCode := r.URL.Query().Get("error"); errCode != "" {
+		errDesc := r.URL.Query().Get("error_description")
+		errHint := r.URL.Query().Get("error_hint")
+		log.Printf("Authorization server error: %s - %s (hint: %s)", errCode, errDesc, errHint)
+
+		details := errDesc
+		if errHint != "" {
+			details = errDesc + "\n\nHint: " + errHint
+		}
+
+		h.ErrorTemplate.Execute(w, ErrorData{
+			Title:   "Authorization Error",
+			Message: "The authorization server returned an error. Please try again.",
+			Code:    errCode,
+			Details: details,
+		})
+		return
+	}
+
 	// Get authorization code
 	code := r.URL.Query().Get("code")
 	if code == "" {
-		http.Error(w, "No code in callback", http.StatusBadRequest)
+		h.ErrorTemplate.Execute(w, ErrorData{
+			Title:   "Authorization Error",
+			Message: "No authorization code was received. Please try again.",
+		})
 		return
 	}
 
@@ -100,6 +136,9 @@ func (h *Server) HandleCallback(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	log.Printf("access_token: %s", token.AccessToken)
+	log.Printf("id_token: %s", token.Extra("id_token"))
+
 	// Store token and user claims in session
 	if err := h.Session.SaveTokenWithClaims(w, r, token, userClaims); err != nil {
 		log.Printf("Failed to save token: %v", err)
@@ -132,12 +171,36 @@ func parseIDToken(idToken string) (map[string]interface{}, error) {
 	return claims, nil
 }
 
-// HandleLogout handles user logout
+// HandleLogout performs OIDC front-channel logout (RP-Initiated Logout).
+// It clears the local session and redirects to the OP's end_session_endpoint.
 func (h *Server) HandleLogout(w http.ResponseWriter, r *http.Request) {
+	// Retrieve ID token before clearing session (needed for id_token_hint)
+	idToken, _ := h.Session.GetIDToken(r)
+
 	if err := h.Session.ClearSession(w, r); err != nil {
 		log.Printf("Failed to clear session: %v", err)
 	}
 
-	// Redirect to home page
+	// If end_session_endpoint is configured, redirect to the OP for front-channel logout
+	if h.Config.OAuth2EndSessionURL != "" {
+		endSessionURL, err := url.Parse(h.Config.OAuth2EndSessionURL)
+		if err != nil {
+			log.Printf("Invalid end_session_endpoint URL: %v", err)
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+			return
+		}
+
+		params := endSessionURL.Query()
+		if idToken != "" {
+			params.Set("id_token_hint", idToken)
+		}
+		params.Set("post_logout_redirect_uri", h.Config.OAuth2RedirectURL[:strings.LastIndex(h.Config.OAuth2RedirectURL, "/")+1])
+		endSessionURL.RawQuery = params.Encode()
+
+		http.Redirect(w, r, endSessionURL.String(), http.StatusSeeOther)
+		return
+	}
+
+	// Fallback: no end_session_endpoint configured, just redirect home
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }

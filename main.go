@@ -6,12 +6,16 @@ import (
 	"net/http"
 
 	"github.com/joho/godotenv"
+	apihandlers "github.com/piotrek-janus/sample-consent-permission-system/handlers/api"
 	"github.com/piotrek-janus/sample-consent-permission-system/config"
 	"github.com/piotrek-janus/sample-consent-permission-system/utils"
 )
 
 //go:embed templates/*
 var templateFS embed.FS
+
+//go:embed static/*
+var staticFS embed.FS
 
 func main() {
 	// Load .env file (if exists, ignore error if not found)
@@ -46,6 +50,8 @@ func main() {
 	log.Println("  - SpiceDB client initialized successfully")
 	log.Println("  - CIAM identity system client initialized successfully")
 
+	http.Handle("/static/", http.FileServer(http.FS(staticFS)))
+
 	http.HandleFunc("/", web.HandleIndex)
 	http.HandleFunc("/login", web.HandleLogin)
 	http.HandleFunc("/callback", web.HandleCallback)
@@ -61,6 +67,8 @@ func main() {
 	http.HandleFunc("/api/permissions/me", api.RequireAuth(api.HandleGetCurrentUserPermissions))
 	http.HandleFunc("/api/permissions/me/update", api.RequireAuth(api.HandleUpdatePermissions))
 	http.HandleFunc("/api/schema", api.RequireAuth(api.HandleGetSchema))
+	http.HandleFunc("/api/insurances/me", api.RequireAuth(api.HandleGetInsurances))
+	http.HandleFunc("/api/insurances/cancel", api.RequireAuth(api.HandleCancelInsurance, apihandlers.WithACR(config.ACRHigh)))
 
 	address := cfg.ServerHost + ":" + cfg.ServerPort
 	log.Printf("Starting server on %s...", address)

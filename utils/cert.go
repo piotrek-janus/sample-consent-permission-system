@@ -34,7 +34,7 @@ func GenerateCertificatesIfNeeded() error {
 	template := x509.Certificate{
 		SerialNumber: big.NewInt(1),
 		Subject: pkix.Name{
-			Organization: []string{"Sample Consent Permission System"},
+			Organization: []string{"Saga Insurance"},
 			CommonName:   "localhost",
 		},
 		NotBefore:             time.Now(),

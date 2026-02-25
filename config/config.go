@@ -6,6 +6,12 @@ import (
 	"github.com/caarlos0/env/v11"
 )
 
+// ACR values for step-up authentication (RFC 9470)
+const (
+	ACRLow  = "urn:saga:acr:low"
+	ACRHigh = "urn:saga:acr:high"
+)
+
 // Config holds all application configuration
 type Config struct {
 	SpiceDBEndpoint string `env:"SPICEDB_ENDPOINT,required"`
@@ -19,9 +25,10 @@ type Config struct {
 	OAuth2ClientID     string `env:"OAUTH2_CLIENT_ID,required"`
 	OAuth2ClientSecret string `env:"OAUTH2_CLIENT_SECRET,required"`
 	OAuth2RedirectURL  string `env:"OAUTH2_REDIRECT_URL" envDefault:"https://localhost:8080/callback"`
-	OAuth2AuthURL      string `env:"OAUTH2_AUTH_URL,required"`
-	OAuth2TokenURL     string `env:"OAUTH2_TOKEN_URL,required"`
-	OAuth2Scopes       string `env:"OAUTH2_SCOPES" envDefault:"openid profile email"`
+	OAuth2AuthURL          string `env:"OAUTH2_AUTH_URL,required"`
+	OAuth2TokenURL         string `env:"OAUTH2_TOKEN_URL,required"`
+	OAuth2EndSessionURL    string `env:"OAUTH2_END_SESSION_URL" envDefault:""`
+	OAuth2Scopes           string `env:"OAUTH2_SCOPES" envDefault:"openid profile email"`
 
 	// OAuth2 Service Integration (Client Credentials Grant)
 	OAuth2CCClientID     string `env:"OAUTH2_CC_CLIENT_ID,required"`

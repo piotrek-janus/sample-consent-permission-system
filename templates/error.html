@@ -3,21 +3,96 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error</title>
+    <title>MySaga - Error</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231E3282'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='20' font-weight='bold' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
     <style>
+        @font-face {
+            font-display: swap;
+            font-family: Ambit;
+            font-style: normal;
+            font-weight: 700;
+            src: url(/static/fonts/Ambit/Ambit-Black.woff2) format("woff2"), url(/static/fonts/Ambit/Ambit-Black.woff) format("woff");
+        }
+        @font-face {
+            font-display: swap;
+            font-family: Ambit;
+            font-style: normal;
+            font-weight: 600;
+            src: url(/static/fonts/Ambit/Ambit-Bold.woff2) format("woff2"), url(/static/fonts/Ambit/Ambit-Bold.woff) format("woff");
+        }
+        @font-face {
+            font-display: swap;
+            font-family: Ambit;
+            font-style: normal;
+            font-weight: 500;
+            src: url(/static/fonts/Ambit/Ambit-SemiBold.woff2) format("woff2"), url(/static/fonts/Ambit/Ambit-SemiBold.woff) format("woff");
+        }
+        @font-face {
+            font-display: swap;
+            font-family: Ambit;
+            font-style: normal;
+            font-weight: 400;
+            src: url(/static/fonts/Ambit/Ambit-Regular.woff2) format("woff2"), url(/static/fonts/Ambit/Ambit-Regular.woff) format("woff");
+        }
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
         :root {
-            --primary: #667eea;
+            --primary: #1E3282;
+            --primary-light: #2a4aa8;
             --error: #dc3545;
+            --border: #e9ecef;
+            --bg-light: #f8f9fa;
+        }
+        html, body {
+            height: 100%;
+            width: 100%;
         }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
+            font-family: Ambit, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1E3282 0%, #0e1a4a 100%);
+            display: flex;
+            flex-direction: column;
+            color: #333;
+        }
+        .header {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            height: 64px;
+            flex-shrink: 0;
+        }
+        .header-title {
+            font-size: 22px;
+            font-weight: 500;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .saga-logo {
+            display: inline-flex;
+            align-items: center;
+        }
+        .saga-logo img {
+            flex-shrink: 0;
+            height: 28px;
+            width: auto;
+        }
+        .mysaga-label {
+            font-family: Ambit, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            color: #666;
+            border-left: 1px solid var(--border);
+            padding-left: 12px;
+        }
+        .main-container {
+            flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -26,67 +101,91 @@
         .error-card {
             background: white;
             border-radius: 8px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             max-width: 600px;
             width: 100%;
-            padding: 40px;
-            text-align: center;
+            overflow: hidden;
+        }
+        .error-card-header {
+            background: var(--bg-light);
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 16px;
         }
         .error-icon {
-            font-size: 64px;
-            margin-bottom: 20px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #fbe9e7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
         }
         .error-title {
-            font-size: 28px;
+            font-size: 20px;
             font-weight: 600;
             color: var(--error);
-            margin-bottom: 15px;
+        }
+        .error-subtitle {
+            font-size: 13px;
+            color: #999;
+            margin-top: 2px;
+        }
+        .error-card-body {
+            padding: 24px 32px;
         }
         .error-message {
-            font-size: 16px;
+            font-size: 15px;
             color: #666;
-            margin-bottom: 10px;
             line-height: 1.6;
+            margin-bottom: 16px;
         }
         .error-code {
-            background: #f8f9fa;
-            border-left: 4px solid var(--error);
-            padding: 15px;
+            background: var(--bg-light);
+            border-left: 3px solid var(--error);
+            padding: 12px 16px;
             border-radius: 4px;
-            margin: 20px 0;
             font-family: 'Courier New', monospace;
             font-size: 13px;
             color: #333;
-            text-align: left;
             overflow-x: auto;
             word-break: break-all;
+            margin-bottom: 16px;
         }
         .error-details {
-            text-align: left;
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 1px solid #e9ecef;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
         }
         .details-label {
             font-weight: 600;
             color: var(--primary);
-            margin-bottom: 10px;
-            font-size: 14px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .details-text {
             font-size: 13px;
             color: #666;
             font-family: 'Courier New', monospace;
-            background: #f8f9fa;
-            padding: 10px;
+            background: var(--bg-light);
+            padding: 12px;
             border-radius: 4px;
             word-break: break-all;
+            white-space: pre-wrap;
         }
-        .button-group {
+        .error-card-footer {
+            padding: 16px 32px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-light);
             display: flex;
             gap: 12px;
-            justify-content: center;
-            margin-top: 30px;
+            justify-content: flex-end;
         }
         button {
             padding: 10px 24px;
@@ -103,7 +202,7 @@
             color: white;
         }
         .btn-primary:hover {
-            background: #5568d3;
+            background: var(--primary-light);
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
         .btn-secondary {
@@ -117,27 +216,42 @@
     </style>
 </head>
 <body>
-    <div class="error-card">
-        <div class="error-icon">⚠️</div>
-        <h1 class="error-title">{{ .Title }}</h1>
-        <p class="error-message">{{ .Message }}</p>
-        
-        {{ if .Code }}
-            <div class="error-code">
-                {{ .Code }}
+    <header class="header">
+        <div class="header-title">
+            <div class="saga-logo">
+                <img src="/static/saga-logo.svg" alt="Saga" />
             </div>
-        {{ end }}
+            <span class="mysaga-label">MySaga</span>
+        </div>
+    </header>
 
-        {{ if .Details }}
-            <div class="error-details">
-                <div class="details-label">Error Details:</div>
-                <div class="details-text">{{ .Details }}</div>
+    <div class="main-container">
+        <div class="error-card">
+            <div class="error-card-header">
+                <div class="error-icon">!</div>
+                <div>
+                    <div class="error-title">{{ .Title }}</div>
+                    <div class="error-subtitle">Something went wrong</div>
+                </div>
             </div>
-        {{ end }}
+            <div class="error-card-body">
+                <p class="error-message">{{ .Message }}</p>
 
-        <div class="button-group">
-            <button class="btn-primary" onclick="retryAction()">Retry</button>
-            <button class="btn-secondary" onclick="goHome()">Back to Home</button>
+                {{ if .Code }}
+                    <div class="error-code">{{ .Code }}</div>
+                {{ end }}
+
+                {{ if .Details }}
+                    <div class="error-details">
+                        <div class="details-label">Error Details</div>
+                        <div class="details-text">{{ .Details }}</div>
+                    </div>
+                {{ end }}
+            </div>
+            <div class="error-card-footer">
+                <button class="btn-secondary" onclick="goHome()">Back to Home</button>
+                <button class="btn-primary" onclick="retryAction()">Try Again</button>
+            </div>
         </div>
     </div>
 

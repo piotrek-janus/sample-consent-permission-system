@@ -79,7 +79,8 @@ func provideCIAMClient(i *do.Injector) (*acpclient.Client, error) {
 
 func provideSessionStore(i *do.Injector) (sessions.Store, error) {
 	cfg := do.MustInvoke[config.Config](i)
-	sessionStore := sessions.NewCookieStore([]byte(cfg.SessionSecret))
+	sessionStore := sessions.NewFilesystemStore("", []byte(cfg.SessionSecret))
+	sessionStore.MaxLength(0) // no limit on session data size
 	sessionStore.Options = &sessions.Options{
 		Path:     "/",
 		MaxAge:   86400 * 7, // 7 days

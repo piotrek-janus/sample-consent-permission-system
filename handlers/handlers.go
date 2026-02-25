@@ -16,7 +16,7 @@ type Handlers struct {
 	UserAuthClient *oauth.UserAuthClient
 	CIAMClient     *acpclient.Client
 	Config         config.Config
-	SessionStore   *sessions.CookieStore
+	SessionStore   *sessions.FilesystemStore
 	IndexTemplate  *template.Template
 }
 
@@ -28,7 +28,8 @@ func New(
 	templateFS embed.FS,
 ) (*Handlers, error) {
 	// Initialize session store
-	sessionStore := sessions.NewCookieStore([]byte(cfg.SessionSecret))
+	sessionStore := sessions.NewFilesystemStore("", []byte(cfg.SessionSecret))
+	sessionStore.MaxLength(0)
 	sessionStore.Options = &sessions.Options{
 		Path:     "/",
 		MaxAge:   86400 * 7, // 7 days
